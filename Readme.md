@@ -1,17 +1,24 @@
+[![NuGet](https://img.shields.io/nuget/v/TheNoobs.DependencyInjection.Extensions.Modules?logo=nuget&label=Modules)](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules)
+[![NuGet Abstractions](https://img.shields.io/nuget/v/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions?logo=nuget&label=Abstractions)](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions)
+[![Downloads](https://img.shields.io/nuget/dt/TheNoobs.DependencyInjection.Extensions.Modules?logo=nuget&label=downloads)](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules)
+[![Target Frameworks](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=thenoobsbr_dependencyinjection-extensions&metric=coverage)](https://sonarcloud.io/summary/new_code?id=thenoobsbr_dependencyinjection-extensions)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=thenoobsbr_dependencyinjection-extensions&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=thenoobsbr_dependencyinjection-extensions)
+[![Last Commit](https://img.shields.io/github/last-commit/thenoobsbr/dependencyinjection-extensions?logo=github)](https://github.com/thenoobsbr/dependencyinjection-extensions/commits)
+[![License](https://img.shields.io/github/license/thenoobsbr/dependencyinjection-extensions)](LICENSE)
 
 # TheNoobs.DependencyInjection.Extensions
 
-A powerful and lightweight .NET library that provides modular dependency injection setup capabilities for ASP.NET Core applications. This library enables you to organize your dependency injection configuration into reusable modules with support for ordered execution.
+A lightweight .NET library to split the startup of an ASP.NET Core application into small, self-contained modules. Each module configures the host, registers services or sets up the request pipeline, and is discovered automatically by assembly scanning, so `Program.cs` stays tiny and every feature owns its own setup.
 
 ## Features
 
-- **Modular Architecture**: Organize your DI configuration into logical modules
-- **Ordered Execution**: Control the order of module execution using `IOrderedModule`
-- **Multiple Extension Points**: Support for host, service, and application-level configurations
-- **Easy Integration**: Simple extension methods for `IHostApplicationBuilder` and `IApplicationBuilder`
-- **Lightweight**: Minimal overhead with clean abstractions
+- **Modular Architecture**: Organize host, service and pipeline configuration into logical modules
+- **Automatic Discovery**: Modules are found by scanning the assemblies you pass in
+- **Ordered Execution**: Control the order of modules with `IOrderedModule`
+- **Three Extension Points**: `IHostApplicationModule`, `IServiceModuleSetup` and `IApplicationModuleSetup`
+- **Framework-free Abstractions**: `Modules.Abstractions` has no ASP.NET Core reference, so feature libraries can ship modules without depending on the web stack
+- **Easy Integration**: Two extension methods, `AddInjections` on `IHostApplicationBuilder` and `UseInjections` on `IApplicationBuilder`
 - **Multi-Target**: Supports .NET 8.0, .NET 9.0 and .NET 10.0
 
 ## Installation
@@ -22,7 +29,7 @@ Install the packages via NuGet:
 # Install the main package
 dotnet add package TheNoobs.DependencyInjection.Extensions.Modules
 
-# Install abstractions (if you need to reference interfaces in separate projects)
+# Install only the abstractions (to write modules in class libraries, without ASP.NET Core)
 dotnet add package TheNoobs.DependencyInjection.Extensions.Modules.Abstractions
 ```
 
@@ -31,7 +38,8 @@ dotnet add package TheNoobs.DependencyInjection.Extensions.Modules.Abstractions
 ### 1. Create Module Setup Classes
 
 ```csharp
-using TheNoobs.DependencyInjection.Extensions.Modules.Abstractions;
+using TheNoobs.DependencyInjection.Extensions.Modules;             // AsApplicationBuilder()
+using TheNoobs.DependencyInjection.Extensions.Modules.Abstractions; // module interfaces
 
 // Service registration module
 public class DatabaseModuleSetup : IServiceModuleSetup
@@ -66,27 +74,37 @@ public class HostModuleSetup : IHostApplicationModule
 }
 ```
 
+> Modules must be public, non-abstract classes with a public parameterless constructor.
+
 ### 2. Register Modules in Your Application
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
 
-// Register all modules from the current assembly
+// Runs IHostApplicationModule, then IServiceModuleSetup modules
 builder.AddInjections(typeof(Program).Assembly);
 
 var app = builder.Build();
 
-// Configure application modules
+// Runs IApplicationModuleSetup modules
 app.UseInjections(typeof(Program).Assembly);
 
 app.Run();
 ```
 
+### Execution Flow
+
+| Step | Call | Modules executed |
+|------|------|------------------|
+| 1 | `builder.AddInjections(...)` | `IHostApplicationModule` |
+| 2 | `builder.AddInjections(...)` | `IServiceModuleSetup` |
+| 3 | `app.UseInjections(...)` | `IApplicationModuleSetup` |
+
 ## Advanced Usage
 
 ### Ordered Module Execution
 
-Control the execution order of your modules by implementing `IOrderedModule`:
+Control the execution order of your modules by implementing `IOrderedModule`. Lower values run first, and modules that do not implement it run last. Ordering applies within each module type (host, service, application):
 
 ```csharp
 public class DatabaseModuleSetup : IServiceModuleSetup, IOrderedModule
@@ -105,7 +123,7 @@ public class CachingModuleSetup : IServiceModuleSetup, IOrderedModule
     
     public void Setup(IServiceCollection services, IConfiguration configuration)
     {
-        // Caching setup that depends on database
+        // Caching setup that depends on the database registrations
     }
 }
 ```
@@ -134,15 +152,16 @@ app.UseInjections(assemblies);
 Registers all modules found in the specified assemblies during the host building phase.
 
 - Scans for classes implementing `IHostApplicationModule` and `IServiceModuleSetup`
-- Executes modules in order (if `IOrderedModule` is implemented)
-- Called on `IHostApplicationBuilder`
+- Runs all `IHostApplicationModule` first, then all `IServiceModuleSetup`
+- Orders modules by `IOrderedModule.Order` (modules without it run last)
+- Extension method on `IHostApplicationBuilder` (`WebApplication.CreateBuilder`, `Host.CreateApplicationBuilder`, ...)
 
 #### `UseInjections(params Assembly[] assemblies)`
 Configures all application modules found in the specified assemblies during the application building phase.
 
 - Scans for classes implementing `IApplicationModuleSetup`
-- Executes modules in order (if `IOrderedModule` is implemented)
-- Called on `IApplicationBuilder`
+- Orders modules by `IOrderedModule.Order` (modules without it run last)
+- Extension method on `IApplicationBuilder` (`WebApplication` included)
 
 ### Interfaces
 
@@ -169,7 +188,19 @@ public interface IApplicationModuleSetup
 `IApplicationModuleBuilder` is a proxy over the application builder that keeps the `Abstractions`
 package free of ASP.NET Core references. It exposes `ApplicationServices` and `GetBuilder<T>()`;
 the `Modules` package adds `AsApplicationBuilder()` to reach the native `IApplicationBuilder`
-(or use `GetBuilder<WebApplication>()` when the host is a `WebApplication`).
+(or use `GetBuilder<WebApplication>()` when the host is a `WebApplication`, for example to call `MapGet`).
+`GetBuilder<T>()` throws `InvalidOperationException` when the native builder is not a `T`.
+
+```csharp
+public class HealthModuleSetup : IApplicationModuleSetup
+{
+    public void Setup(IApplicationModuleBuilder builder)
+    {
+        var app = builder.GetBuilder<WebApplication>();
+        app.MapGet("/health", () => Results.Ok());
+    }
+}
+```
 
 #### `IHostApplicationModule`
 Interface for host-level configuration modules.
@@ -182,7 +213,7 @@ public interface IHostApplicationModule
 ```
 
 #### `IOrderedModule`
-Interface for controlling module execution order.
+Interface for controlling module execution order. Lower values run first.
 
 ```csharp
 public interface IOrderedModule
@@ -205,7 +236,6 @@ var app = builder.Build();
 
 app.UseInjections(typeof(Program).Assembly);
 
-app.MapControllers();
 app.Run();
 
 // Modules/ApiModuleSetup.cs
@@ -221,8 +251,8 @@ public class ApiModuleSetup : IServiceModuleSetup, IOrderedModule
     }
 }
 
-// Modules/SwaggerModuleSetup.cs
-public class SwaggerModuleSetup : IApplicationModuleSetup, IOrderedModule
+// Modules/PipelineModuleSetup.cs
+public class PipelineModuleSetup : IApplicationModuleSetup, IOrderedModule
 {
     public int Order => 1;
     
@@ -231,6 +261,17 @@ public class SwaggerModuleSetup : IApplicationModuleSetup, IOrderedModule
         var app = builder.AsApplicationBuilder();
         app.UseSwagger();
         app.UseSwaggerUI();
+    }
+}
+
+// Modules/EndpointsModuleSetup.cs
+public class EndpointsModuleSetup : IApplicationModuleSetup, IOrderedModule
+{
+    public int Order => 2; // After the pipeline middlewares
+    
+    public void Setup(IApplicationModuleBuilder builder)
+    {
+        builder.GetBuilder<WebApplication>().MapControllers();
     }
 }
 ```
@@ -245,6 +286,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Links
 
-- [GitHub Repository](https://github.com/thenoobsbr/dependency-injection-extensions)
+- [GitHub Repository](https://github.com/thenoobsbr/dependencyinjection-extensions)
 - [NuGet Package - Main](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules)
 - [NuGet Package - Abstractions](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions)
