@@ -54,9 +54,10 @@ public static class DependencyInjectionExtensions
     /// </example>
     public static void UseInjections(this IApplicationBuilder applicationBuilder, params Assembly[] assemblies)
     {
+        var builder = new ApplicationModuleBuilder(applicationBuilder);
         foreach (var module in GetModuleSetups<IApplicationModuleSetup>(assemblies))
         {
-            module.Setup(applicationBuilder);
+            module.Setup(builder);
         }
     }
 

@@ -34,6 +34,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="TheNoobs.DependencyInjection.Extensions.Modules.UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="..\..\images\icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 

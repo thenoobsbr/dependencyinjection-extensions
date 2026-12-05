@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Builder;
-
-namespace TheNoobs.DependencyInjection.Extensions.Modules.Abstractions;
+﻿namespace TheNoobs.DependencyInjection.Extensions.Modules.Abstractions;
 
 /// <summary>
 /// Defines a module that configures the application request pipeline (middlewares, endpoints, etc.).
@@ -14,9 +12,9 @@ namespace TheNoobs.DependencyInjection.Extensions.Modules.Abstractions;
 /// <code>
 /// public class MyApplicationModule : IApplicationModuleSetup
 /// {
-///     public void Setup(IApplicationBuilder appBuilder)
+///     public void Setup(IApplicationModuleBuilder builder)
 ///     {
-///         appBuilder.UseAuthentication();
+///         builder.AsApplicationBuilder().UseAuthentication();
 ///     }
 /// }
 /// </code>
@@ -26,6 +24,6 @@ public interface IApplicationModuleSetup
     /// <summary>
     /// Configures the application request pipeline.
     /// </summary>
-    /// <param name="appBuilder">The <see cref="IApplicationBuilder"/> used to configure the pipeline.</param>
-    void Setup(IApplicationBuilder appBuilder);
+    /// <param name="builder">The <see cref="IApplicationModuleBuilder"/> proxy over the application builder.</param>
+    void Setup(IApplicationModuleBuilder builder);
 }
