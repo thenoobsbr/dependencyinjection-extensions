@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+using System.Reflection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,8 +7,26 @@ using TheNoobs.DependencyInjection.Extensions.Modules.Abstractions;
 
 namespace TheNoobs.DependencyInjection.Extensions.Modules;
 
+/// <summary>
+/// Extension methods to discover and run modules found in assemblies.
+/// </summary>
 public static class DependencyInjectionExtensions
 {
+    /// <summary>
+    /// Discovers and runs, in the given assemblies, every <see cref="IHostApplicationModule"/>
+    /// and <see cref="IServiceModuleSetup"/> implementation, in that order.
+    /// </summary>
+    /// <param name="builder">The host builder used to configure the host and register services.</param>
+    /// <param name="assemblies">The assemblies to scan for modules.</param>
+    /// <remarks>
+    /// Modules are instantiated through their parameterless constructor and ordered by
+    /// <see cref="IOrderedModule.Order"/> when implemented.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// builder.AddInjections(typeof(Program).Assembly);
+    /// </code>
+    /// </example>
     public static void AddInjections(this IHostApplicationBuilder builder, params Assembly[] assemblies)
     {
         foreach (var module in GetModuleSetups<IHostApplicationModule>(assemblies))
@@ -19,6 +37,21 @@ public static class DependencyInjectionExtensions
         builder.Services.AddInjectionModules(builder.Configuration, assemblies);
     }
         
+    /// <summary>
+    /// Discovers and runs, in the given assemblies, every <see cref="IApplicationModuleSetup"/> implementation
+    /// to configure the application request pipeline.
+    /// </summary>
+    /// <param name="applicationBuilder">The application builder used to configure the pipeline.</param>
+    /// <param name="assemblies">The assemblies to scan for modules.</param>
+    /// <remarks>
+    /// Modules are instantiated through their parameterless constructor and ordered by
+    /// <see cref="IOrderedModule.Order"/> when implemented.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// app.UseInjections(typeof(Program).Assembly);
+    /// </code>
+    /// </example>
     public static void UseInjections(this IApplicationBuilder applicationBuilder, params Assembly[] assemblies)
     {
         foreach (var module in GetModuleSetups<IApplicationModuleSetup>(assemblies))
