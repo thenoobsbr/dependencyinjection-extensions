@@ -101,4 +101,15 @@ public class DependencyInjectionExtensionsTests
 
         act.Should().Throw<InvalidOperationException>();
     }
+
+    [Fact]
+    public void GivenApplicationModuleBuilderWhenHostIsWebApplicationShouldGetWebApplication()
+    {
+        var app = WebApplication.CreateBuilder().Build();
+        IApplicationModuleBuilder proxy = new ApplicationModuleBuilder(app);
+
+        proxy.GetBuilder<WebApplication>().Should().BeSameAs(app);
+        proxy.AsApplicationBuilder().Should().BeSameAs(app);
+        proxy.ApplicationServices.Should().BeSameAs(app.Services);
+    }
 }
