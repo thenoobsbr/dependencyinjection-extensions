@@ -1,4 +1,4 @@
-namespace TheNoobs.DependencyInjection.Extensions.Modules.Abstractions;
+﻿namespace TheNoobs.DependencyInjection.Extensions.Modules.Abstractions;
 
 /// <summary>
 /// Allows a module to define its execution order relative to other modules of the same kind.

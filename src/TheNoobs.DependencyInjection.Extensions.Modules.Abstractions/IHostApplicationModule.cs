@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Hosting;
+﻿using Microsoft.Extensions.Hosting;
 
 namespace TheNoobs.DependencyInjection.Extensions.Modules.Abstractions;
 

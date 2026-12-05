@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Builder;
+﻿using Microsoft.AspNetCore.Builder;
 
 namespace TheNoobs.DependencyInjection.Extensions.Modules.Abstractions;
 

@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -33,10 +33,10 @@ public static class DependencyInjectionExtensions
         {
             module.Setup(builder);
         }
-        
+
         builder.Services.AddInjectionModules(builder.Configuration, assemblies);
     }
-        
+
     /// <summary>
     /// Discovers and runs, in the given assemblies, every <see cref="IApplicationModuleSetup"/> implementation
     /// to configure the application request pipeline.
@@ -59,7 +59,7 @@ public static class DependencyInjectionExtensions
             module.Setup(applicationBuilder);
         }
     }
-    
+
     private static void AddInjectionModules(this IServiceCollection services, IConfiguration configuration, params Assembly[] assemblies)
     {
         foreach (var module in GetModuleSetups<IServiceModuleSetup>(assemblies))
@@ -67,7 +67,7 @@ public static class DependencyInjectionExtensions
             module.Setup(services, configuration);
         }
     }
-        
+
     private static ICollection<T> GetModuleSetups<T>(Assembly[] assemblies)
     {
         return assemblies
@@ -77,7 +77,7 @@ public static class DependencyInjectionExtensions
             .Cast<T>()
             .OrderBy(x => x is IOrderedModule orderedModule ? orderedModule.Order : int.MaxValue)
             .ToList();
-            
+
         bool IsModuleServiceSetup(Type type)
         {
             return typeof(T).IsAssignableFrom(type) && type is { IsClass: true, IsAbstract: false };
