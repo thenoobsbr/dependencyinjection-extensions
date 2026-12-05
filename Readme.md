@@ -1,40 +1,65 @@
+<div align="center">
+
+<img src="images/icon.png" alt="TheNoobs.DependencyInjection.Extensions" width="120" />
+
+# 🧩 TheNoobs.DependencyInjection.Extensions
+
+**Split your ASP.NET Core startup into small, self-contained, auto-discovered modules.**
+
 [![NuGet](https://img.shields.io/nuget/v/TheNoobs.DependencyInjection.Extensions.Modules?logo=nuget&label=Modules)](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules)
 [![NuGet Abstractions](https://img.shields.io/nuget/v/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions?logo=nuget&label=Abstractions)](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions)
 [![Downloads](https://img.shields.io/nuget/dt/TheNoobs.DependencyInjection.Extensions.Modules?logo=nuget&label=downloads)](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com)
+
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=thenoobsbr_dependencyinjection-extensions&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=thenoobsbr_dependencyinjection-extensions)
+[![Coverage (last tag)](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fthenoobsbr%2Fdependencyinjection-extensions%2Fmaster%2F.github%2Fbadges%2Fcoverage.json)](https://sonarcloud.io/summary/new_code?id=thenoobsbr_dependencyinjection-extensions)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=thenoobsbr_dependencyinjection-extensions&metric=bugs)](https://sonarcloud.io/summary/new_code?id=thenoobsbr_dependencyinjection-extensions)
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=thenoobsbr_dependencyinjection-extensions&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=thenoobsbr_dependencyinjection-extensions)
+[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=thenoobsbr_dependencyinjection-extensions&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=thenoobsbr_dependencyinjection-extensions)
+
+[![Stars](https://img.shields.io/github/stars/thenoobsbr/dependencyinjection-extensions?logo=github)](https://github.com/thenoobsbr/dependencyinjection-extensions/stargazers)
+[![Issues](https://img.shields.io/github/issues/thenoobsbr/dependencyinjection-extensions?logo=github)](https://github.com/thenoobsbr/dependencyinjection-extensions/issues)
+[![Pull Requests](https://img.shields.io/github/issues-pr/thenoobsbr/dependencyinjection-extensions?logo=github)](https://github.com/thenoobsbr/dependencyinjection-extensions/pulls)
+[![Contributors](https://img.shields.io/github/contributors/thenoobsbr/dependencyinjection-extensions?logo=github)](https://github.com/thenoobsbr/dependencyinjection-extensions/graphs/contributors)
 [![Last Commit](https://img.shields.io/github/last-commit/thenoobsbr/dependencyinjection-extensions?logo=github)](https://github.com/thenoobsbr/dependencyinjection-extensions/commits)
 [![License](https://img.shields.io/github/license/thenoobsbr/dependencyinjection-extensions)](LICENSE)
 
-# TheNoobs.DependencyInjection.Extensions
+[✨ Features](#-features) · [📦 Installation](#-installation) · [🚀 Quick Start](#-quick-start) · [🔄 Execution Flow](#-execution-flow) · [📚 API Reference](#-api-reference) · [🤝 Contributing](#-contributing)
 
-A lightweight .NET library to split the startup of an ASP.NET Core application into small, self-contained modules. Each module configures the host, registers services or sets up the request pipeline, and is discovered automatically by assembly scanning, so `Program.cs` stays tiny and every feature owns its own setup.
+</div>
 
-## Features
+---
 
-- **Modular Architecture**: Organize host, service and pipeline configuration into logical modules
-- **Automatic Discovery**: Modules are found by scanning the assemblies you pass in
-- **Ordered Execution**: Control the order of modules with `IOrderedModule`
-- **Three Extension Points**: `IHostApplicationModule`, `IServiceModuleSetup` and `IApplicationModuleSetup`
-- **Framework-free Abstractions**: `Modules.Abstractions` has no ASP.NET Core reference, so feature libraries can ship modules without depending on the web stack
-- **Easy Integration**: Two extension methods, `AddInjections` on `IHostApplicationBuilder` and `UseInjections` on `IApplicationBuilder`
-- **Multi-Target**: Supports .NET 8.0, .NET 9.0 and .NET 10.0
+A lightweight .NET library that turns your startup code into **modules**. Each module configures the host, registers services or sets up the request pipeline, and is discovered automatically by assembly scanning, so `Program.cs` stays tiny and every feature owns its own setup.
 
-## Installation
+## ✨ Features
 
-Install the packages via NuGet:
+- 🧱 **Modular Architecture**: organize host, service and pipeline configuration into logical modules
+- 🔍 **Automatic Discovery**: modules are found by scanning the assemblies you pass in
+- 🔢 **Ordered Execution**: control the order of modules with `IOrderedModule`
+- 🔌 **Three Extension Points**: `IHostApplicationModule`, `IServiceModuleSetup` and `IApplicationModuleSetup`
+- 🪶 **Framework-free Abstractions**: `Modules.Abstractions` has no ASP.NET Core reference, so feature libraries can ship modules without depending on the web stack
+- 🎯 **Easy Integration**: two extension methods, `AddInjections` on `IHostApplicationBuilder` and `UseInjections` on `IApplicationBuilder`
+- 🧬 **Multi-Target**: .NET 8.0, .NET 9.0 and .NET 10.0
+
+## 📦 Installation
+
+| Package | Version | Downloads | Use it to |
+|---------|---------|-----------|-----------|
+| [`TheNoobs.DependencyInjection.Extensions.Modules`](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules) | ![NuGet](https://img.shields.io/nuget/v/TheNoobs.DependencyInjection.Extensions.Modules) | ![Downloads](https://img.shields.io/nuget/dt/TheNoobs.DependencyInjection.Extensions.Modules) | Run modules in your ASP.NET Core app |
+| [`TheNoobs.DependencyInjection.Extensions.Modules.Abstractions`](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions) | ![NuGet](https://img.shields.io/nuget/v/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions) | ![Downloads](https://img.shields.io/nuget/dt/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions) | Write modules in class libraries, without ASP.NET Core |
 
 ```bash
-# Install the main package
+# Main package
 dotnet add package TheNoobs.DependencyInjection.Extensions.Modules
 
-# Install only the abstractions (to write modules in class libraries, without ASP.NET Core)
+# Abstractions only
 dotnet add package TheNoobs.DependencyInjection.Extensions.Modules.Abstractions
 ```
 
-## Quick Start
+## 🚀 Quick Start
 
-### 1. Create Module Setup Classes
+### 1️⃣ Create Module Setup Classes
 
 ```csharp
 using TheNoobs.DependencyInjection.Extensions.Modules;             // AsApplicationBuilder()
@@ -73,9 +98,9 @@ public class HostModuleSetup : IHostApplicationModule
 }
 ```
 
-> Modules must be public, non-abstract classes with a public parameterless constructor.
+> ⚠️ Modules must be public, non-abstract classes with a public parameterless constructor.
 
-### 2. Register Modules in Your Application
+### 2️⃣ Register Modules in Your Application
 
 ```csharp
 var builder = WebApplication.CreateBuilder(args);
@@ -91,7 +116,17 @@ app.UseInjections(typeof(Program).Assembly);
 app.Run();
 ```
 
-### Execution Flow
+## 🔄 Execution Flow
+
+```mermaid
+flowchart LR
+    A["🏗️ builder.AddInjections(...)"] --> H["1️⃣ IHostApplicationModule"]
+    H --> S["2️⃣ IServiceModuleSetup"]
+    S --> B["⚙️ builder.Build()"]
+    B --> U["🌐 app.UseInjections(...)"]
+    U --> P["3️⃣ IApplicationModuleSetup"]
+    P --> R["🚀 app.Run()"]
+```
 
 | Step | Call | Modules executed |
 |------|------|------------------|
@@ -99,9 +134,11 @@ app.Run();
 | 2 | `builder.AddInjections(...)` | `IServiceModuleSetup` |
 | 3 | `app.UseInjections(...)` | `IApplicationModuleSetup` |
 
-## Advanced Usage
+> 💡 Within each step, modules run by ascending `IOrderedModule.Order`; modules that do not implement it run last.
 
-### Ordered Module Execution
+## 🛠️ Advanced Usage
+
+### 🔢 Ordered Module Execution
 
 Control the execution order of your modules by implementing `IOrderedModule`. Lower values run first, and modules that do not implement it run last. Ordering applies within each module type (host, service, application):
 
@@ -127,7 +164,7 @@ public class CachingModuleSetup : IServiceModuleSetup, IOrderedModule
 }
 ```
 
-### Multiple Assemblies
+### 📚 Multiple Assemblies
 
 Register modules from multiple assemblies:
 
@@ -143,7 +180,10 @@ builder.AddInjections(assemblies);
 app.UseInjections(assemblies);
 ```
 
-## API Reference
+## 📚 API Reference
+
+<details>
+<summary><b>Extension methods, interfaces and builder proxy (click to expand)</b></summary>
 
 ### Extension Methods
 
@@ -221,7 +261,12 @@ public interface IOrderedModule
 }
 ```
 
-## Examples
+</details>
+
+## 🧪 Examples
+
+<details>
+<summary><b>Complete Web API setup (click to expand)</b></summary>
 
 ### Complete Web API Setup
 
@@ -275,16 +320,21 @@ public class EndpointsModuleSetup : IApplicationModuleSetup, IOrderedModule
 }
 ```
 
-## Contributing
+</details>
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+## 🤝 Contributing
 
-## License
+Contributions are welcome! Read the [contributing guide](.github/CONTRIBUTING.md) and open a Pull Request.
+
+[![Contributors](https://contrib.rocks/image?repo=thenoobsbr/dependencyinjection-extensions)](https://github.com/thenoobsbr/dependencyinjection-extensions/graphs/contributors)
+
+## 📄 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## Links
+## 🔗 Links
 
-- [GitHub Repository](https://github.com/thenoobsbr/dependencyinjection-extensions)
-- [NuGet Package - Main](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules)
-- [NuGet Package - Abstractions](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions)
+- 🐙 [GitHub Repository](https://github.com/thenoobsbr/dependencyinjection-extensions)
+- 📦 [NuGet Package - Main](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules)
+- 📦 [NuGet Package - Abstractions](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions)
+- 🐛 [Report an issue](https://github.com/thenoobsbr/dependencyinjection-extensions/issues/new/choose)

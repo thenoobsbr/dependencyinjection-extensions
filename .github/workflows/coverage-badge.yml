@@ -1,0 +1,60 @@
+name: Coverage badge
+
+# The Azure pipeline analyzes tags in SonarCloud (branch "refs/tags/<tag>").
+# When a tag is pushed, wait for that analysis and store its coverage in the
+# endpoint file read by the README badge, so it always shows the last published tag.
+on:
+  push:
+    tags:
+      - '*'
+
+permissions:
+  contents: write
+
+env:
+  SONAR_PROJECT: thenoobsbr_dependencyinjection-extensions
+
+jobs:
+  coverage-badge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Wait for the SonarCloud coverage of the tag
+        id: coverage
+        run: |
+          for attempt in $(seq 1 60); do
+            coverage=$(curl -sf -G "https://sonarcloud.io/api/measures/component" \
+              --data-urlencode "component=${SONAR_PROJECT}" \
+              --data-urlencode "branch=refs/tags/${GITHUB_REF_NAME}" \
+              --data-urlencode "metricKeys=coverage" \
+              | jq -r '.component.measures[]? | select(.metric == "coverage") | .value') || true
+            if [ -n "${coverage}" ]; then
+              echo "value=${coverage}" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Attempt ${attempt}: no coverage yet for ${GITHUB_REF_NAME}"
+            sleep 30
+          done
+          echo "No coverage found in SonarCloud for ${GITHUB_REF_NAME}" >&2
+          exit 1
+
+      - name: Update the badge file
+        run: |
+          value="${{ steps.coverage.outputs.value }}"
+          color=$(awk -v v="$value" 'BEGIN { print (v >= 80) ? "brightgreen" : (v >= 60) ? "yellow" : "red" }')
+          jq -n --arg message "${value}%" --arg color "$color" \
+            '{schemaVersion: 1, label: "coverage", message: $message, color: $color}' \
+            > .github/badges/coverage.json
+
+      - name: Commit the badge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/badges/coverage.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: update coverage badge (${GITHUB_REF_NAME})"
+          git pull --rebase origin master
+          git push origin master
