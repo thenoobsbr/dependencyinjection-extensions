@@ -12,7 +12,7 @@ A powerful and lightweight .NET library that provides modular dependency injecti
 - **Multiple Extension Points**: Support for host, service, and application-level configurations
 - **Easy Integration**: Simple extension methods for `IHostApplicationBuilder` and `IApplicationBuilder`
 - **Lightweight**: Minimal overhead with clean abstractions
-- **Multi-Target**: Supports .NET 8.0 and .NET 9.0
+- **Multi-Target**: Supports .NET 8.0, .NET 9.0 and .NET 10.0
 
 ## Installation
 
