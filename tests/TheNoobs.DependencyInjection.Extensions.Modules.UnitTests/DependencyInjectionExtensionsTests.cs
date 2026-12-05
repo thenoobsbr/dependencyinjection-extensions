@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using FluentAssertions;
 using Microsoft.AspNetCore.Builder;
@@ -18,20 +18,20 @@ public class DependencyInjectionExtensionsTests
     {
         var builder = new HostApplicationBuilder();
         builder.AddInjections(typeof(DependencyInjectionExtensionsTests).Assembly);
-        
+
         var app = builder.Build();
         var testClass = app.Services.GetService<ModuleTestClass>();
 
         testClass.Should().NotBeNull();
         testClass.Should().BeOfType<ModuleTestClass>();
     }
-        
+
     [Fact]
     public void GivenDependencyInjectionExtensionsWhenUseModuleShouldSetup()
     {
         var servicesMock = new Mock<IServiceProvider>();
         var appBuilder = new Mock<IApplicationBuilder>();
-            
+
         appBuilder.Setup(x => x.ApplicationServices).Returns(servicesMock.Object)
             .Verifiable();
         servicesMock.Setup(x => x.GetService(typeof(ModuleTestClass)))
@@ -55,12 +55,13 @@ public class DependencyInjectionExtensionsTests
             services.AddSingleton<ModuleTestClass>();
         }
     }
-        
+
     private class AppBuilderApplicationModuleSetup : IApplicationModuleSetup
     {
-        public void Setup(IApplicationBuilder applicationBuilder)
+        public void Setup(IApplicationModuleBuilder builder)
         {
-            var _ = applicationBuilder.ApplicationServices.GetRequiredService<ModuleTestClass>();
+            var _ = builder.ApplicationServices.GetRequiredService<ModuleTestClass>();
+            builder.AsApplicationBuilder().Should().NotBeNull();
         }
     }
 
@@ -77,7 +78,7 @@ public class DependencyInjectionExtensionsTests
 
         public int Order => 2;
     }
-        
+
     private class Module2Setup : IServiceModuleSetup, IOrderedModule
     {
         public void Setup(IServiceCollection services, IConfiguration configuration)
@@ -87,5 +88,17 @@ public class DependencyInjectionExtensionsTests
         }
 
         public int Order => 1;
+    }
+
+    [Fact]
+    public void GivenApplicationModuleBuilderWhenGetBuilderOfWrongTypeShouldThrow()
+    {
+        var appBuilder = new Mock<IApplicationBuilder>();
+        IApplicationModuleBuilder proxy = new ApplicationModuleBuilder(appBuilder.Object);
+
+        proxy.GetBuilder<IApplicationBuilder>().Should().BeSameAs(appBuilder.Object);
+        var act = () => proxy.GetBuilder<IDisposable>();
+
+        act.Should().Throw<InvalidOperationException>();
     }
 }

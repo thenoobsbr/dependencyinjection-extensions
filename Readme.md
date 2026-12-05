@@ -47,10 +47,11 @@ public class DatabaseModuleSetup : IServiceModuleSetup
 // Application pipeline module
 public class MiddlewareModuleSetup : IApplicationModuleSetup
 {
-    public void Setup(IApplicationBuilder appBuilder)
+    public void Setup(IApplicationModuleBuilder builder)
     {
-        appBuilder.UseAuthentication();
-        appBuilder.UseAuthorization();
+        var app = builder.AsApplicationBuilder();
+        app.UseAuthentication();
+        app.UseAuthorization();
     }
 }
 
@@ -161,9 +162,14 @@ Interface for application pipeline configuration modules.
 ```csharp
 public interface IApplicationModuleSetup
 {
-    void Setup(IApplicationBuilder appBuilder);
+    void Setup(IApplicationModuleBuilder builder);
 }
 ```
+
+`IApplicationModuleBuilder` is a proxy over the application builder that keeps the `Abstractions`
+package free of ASP.NET Core references. It exposes `ApplicationServices` and `GetBuilder<T>()`;
+the `Modules` package adds `AsApplicationBuilder()` to reach the native `IApplicationBuilder`
+(or use `GetBuilder<WebApplication>()` when the host is a `WebApplication`).
 
 #### `IHostApplicationModule`
 Interface for host-level configuration modules.
@@ -220,10 +226,11 @@ public class SwaggerModuleSetup : IApplicationModuleSetup, IOrderedModule
 {
     public int Order => 1;
     
-    public void Setup(IApplicationBuilder appBuilder)
+    public void Setup(IApplicationModuleBuilder builder)
     {
-        appBuilder.UseSwagger();
-        appBuilder.UseSwaggerUI();
+        var app = builder.AsApplicationBuilder();
+        app.UseSwagger();
+        app.UseSwaggerUI();
     }
 }
 ```
