@@ -2,7 +2,6 @@
 [![NuGet Abstractions](https://img.shields.io/nuget/v/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions?logo=nuget&label=Abstractions)](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules.Abstractions)
 [![Downloads](https://img.shields.io/nuget/dt/TheNoobs.DependencyInjection.Extensions.Modules?logo=nuget&label=downloads)](https://www.nuget.org/packages/TheNoobs.DependencyInjection.Extensions.Modules)
 [![Target Frameworks](https://img.shields.io/badge/.NET-8.0%20%7C%209.0%20%7C%2010.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com)
-[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=thenoobsbr_dependencyinjection-extensions&metric=coverage)](https://sonarcloud.io/summary/new_code?id=thenoobsbr_dependencyinjection-extensions)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=thenoobsbr_dependencyinjection-extensions&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=thenoobsbr_dependencyinjection-extensions)
 [![Last Commit](https://img.shields.io/github/last-commit/thenoobsbr/dependencyinjection-extensions?logo=github)](https://github.com/thenoobsbr/dependencyinjection-extensions/commits)
 [![License](https://img.shields.io/github/license/thenoobsbr/dependencyinjection-extensions)](LICENSE)
